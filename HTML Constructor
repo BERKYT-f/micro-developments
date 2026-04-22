@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Web конструктор приложений | Образовательная платформа</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        input, textarea, select {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+        
+        /* Разрешаем клик по радиокнопкам */
+        input[type="radio"] {
+            user-select: auto !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        
+        label {
+            cursor: pointer;
+            user-select: auto !important;
+        }
+        
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        /* Светлая тема */
+        body.light {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body.light .main-menu {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+        }
+        
+        /* Тёмная тема */
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        body.dark .main-menu {
+            background: rgba(30, 30, 46, 0.95);
+            color: #e0e0e0;
+        }
+        
+        /* Главное меню */
+        .main-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 350px;
+            padding: 40px 40px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .main-menu h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .main-menu p {
+            margin-bottom: 25px;
+            opacity: 0.7;
+        }
+        
+        .continue-btn {
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+        
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .menu-btn {
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-learn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-sandbox {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-settings {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        /* Основной конструктор */
+        .constructor-app {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .constructor-app.active {
+            display: grid;
+            grid-template-columns: 280px 1fr 380px;
+            min-height: 100vh;
+        }
+        
+        /* Кнопка назад */
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 1001;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .back-btn:hover {
+            background: rgba(0,0,0,0.8);
+            transform: scale(1.05);
+        }
+        
+        /* Панель урока - подвижная с сохранением позиции */
+        .lesson-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 340px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            z-index: 1001;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+            cursor: default;
+        }
+        
+        .lesson-panel.dragging {
+            opacity: 0.95;
+            transition: none;
+        }
+        
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #4CAF50;
+            color: white;
+            cursor: grab;
+        }
+        
+        .lesson-header:active {
+            cursor: grabbing;
+        }
+        
+        body.dark .lesson-header {
+            background: #6c6c6c;
+        }
+        
+        .lesson-header h3 {
+            margin: 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .lesson-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .lesson-controls button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .lesson-controls button:hover {
+            background: rgba(255,255,255,0.4);
+        }
+        
+        .lesson-content {
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            transition: max-height 0.3s ease;
+        }
+        
+        .lesson-panel.collapsed .lesson-content {
+            max-height: 0;
+            padding: 0 16px;
+            overflow: hidden;
+        }
+        
+        .lesson-task {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        body.dark .lesson-task {
+            background: #3d3d3d;
+            border-left-color: #8c8c8c;
+        }
+        
+        .lesson-task strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #4CAF50;
+        }
+        
+        .lesson-hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .lesson-progress {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-size: 13px;
+        }
+        
+        .lesson-progress span {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .check-task-btn, .next-level-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .check-task-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .next-level-btn {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .task-feedback {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        
+        .task-feedback.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .task-feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Стили конструктора */
+        .palette {
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+        
+        body.dark .palette {
+            background: #2d2d2d;
+            border-right-color: #3d3d3d;
+        }
+        
+        .palette h3 {
+            margin-bottom: 15px;
+            color: #333;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 5px 0;
+        }
+        
+        body.dark .palette h3 {
+            color: #e0e0e0;
+            background: #2d2d2d;
+        }
+        
+        .category {
+            margin-bottom: 20px;
+        }
+        
+        .category-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+            color: #888;
+        }
+        
+        body.dark .category-title {
+            border-bottom-color: #4d4d4d;
+            color: #a0a0a0;
+        }
+        
+        .block-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: grab;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        body.dark .block-item {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #e0e0e0;
+        }
+        
+        .block-item:active {
+            cursor: grabbing;
+        }
+        
+        .block-item:hover {
+            transform: translateX(3px);
+        }
+        
+        .preview-area {
+            background: #f8f9fa;
+            padding: 20px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+        
+        body.dark .preview-area {
+            background: #1e1e1e;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            z-index: 10;
+        }
+        
+        body.dark .preview-header {
+            background: #1e1e1e;
+            border-bottom-color: #8c8c8c;
+        }
+        
+        .preview-header h2 {
+            color: #333;
+        }
+        
+        body.dark .preview-header h2 {
+            color: #e0e0e0;
+        }
+        
+        .preview-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 500px;
+            padding: 30px;
+            transition: all 0.2s;
+        }
+        
+        body.dark .preview-container {
+            background: #2d2d2d;
+        }
+        
+        .preview-container.drag-over {
+            background: #e8f5e9;
+            border: 2px dashed #4CAF50;
+        }
+        
+        .generated-block {
+            margin-bottom: 20px;
+            padding: 15px;
+            position: relative;
+            transition: all 0.2s;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            background: white;
+        }
+        
+        body.dark .generated-block {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #e0e0e0;
+        }
+        
+        .generated-block.linked {
+            border: 2px solid #4CAF50;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6d9 100%);
+        }
+        
+        body.dark .generated-block.linked {
+            border-color: #8c8c8c;
+            background: linear-gradient(135deg, #3d4a3d 0%, #2d3a2d 100%);
+        }
+        
+        .move-buttons {
+            position: absolute;
+            left: -28px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .generated-block:hover .move-buttons {
+            opacity: 1;
+        }
+        
+        .move-up, .move-down {
+            background: #e0e0e0;
+            color: #666;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        body.dark .move-up, body.dark .move-down {
+            background: #4d4d4d;
+            color: #c0c0c0;
+        }
+        
+        .delete-block {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .generated-block:hover .delete-block {
+            display: flex;
+        }
+        
+        .settings {
+            background: white;
+            border-left: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+        
+        body.dark .settings {
+            background: #2d2d2d;
+            border-left-color: #3d3d3d;
+        }
+        
+        .settings h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        body.dark .settings h3 {
+            color: #e0e0e0;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px 0;
+        }
+        
+        body.dark .tabs {
+            background: #2d2d2d;
+            border-bottom-color: #4d4d4d;
+        }
+        
+        .tab-btn {
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .tab-btn.active {
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        body.dark .tab-btn {
+            color: #c0c0c0;
+        }
+        
+        body.dark .tab-btn.active {
+            color: #e0e0e0;
+            border-bottom-color: #8c8c8c;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .code-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            max-height: 400px;
+        }
+        
+        .property-group {
+            margin-bottom: 15px;
+        }
+        
+        .property-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        body.dark .property-group label {
+            color: #c0c0c0;
+        }
+        
+        .property-group input, 
+        .property-group textarea,
+        .property-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        body.dark .property-group input,
+        body.dark .property-group textarea,
+        body.dark .property-group select {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #e0e0e0;
+        }
+        
+        .image-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        
+        .image-upload-area:hover {
+            border-color: #4CAF50;
+            background: #f8f9fa;
+        }
+        
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        body.dark button {
+            background: #6c6c6c;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 50px;
+        }
+        
+        .hidden-block {
+            display: none;
+        }
+        
+        .quiz-feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .quiz-feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .quiz-feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+        
+        .video-wrapper iframe,
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .simple-list {
+            list-style: none;
+            padding-left: 20px;
+        }
+        .simple-list li::before {
+            content: "•";
+            color: #4CAF50;
+            font-weight: bold;
+            display: inline-block;
+            width: 20px;
+            margin-left: -20px;
+        }
+        .decimal-list {
+            list-style-type: decimal;
+            padding-left: 20px;
+        }
+        .check-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .check-list li {
+            position: relative;
+            padding-left: 25px;
+            cursor: pointer;
+        }
+        .check-list li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+        }
+        .check-list li.completed::before {
+            content: "☑";
+        }
+        .check-list li.completed span {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .check-list li input[type="checkbox"] {
+            position: absolute;
+            left: 0;
+            opacity: 0;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .gallery-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        body.dark .gallery-card {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+        }
+        
+        .gallery-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .gallery-card .caption {
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        body.dark .gallery-card .caption {
+            background: #2d2d2d;
+            border-top-color: #4d4d4d;
+            color: #c0c0c0;
+        }
+        
+        .list-items-editor {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px;
+        }
+        
+        .list-item-editor {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .list-item-editor input {
+            flex: 1;
+        }
+        
+        .list-type-selector, .video-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .list-type-btn, .video-type-btn {
+            flex: 1;
+            padding: 8px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .list-type-btn.active, .video-type-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        body.dark .list-type-btn, body.dark .video-type-btn {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+            color: #e0e0e0;
+        }
+        
+        body.dark .list-type-btn.active, body.dark .video-type-btn.active {
+            background: #8c8c8c;
+            color: white;
+        }
+        
+        .gallery-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        
+        body.dark .gallery-item {
+            background: #3d3d3d;
+            border-color: #4d4d4d;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 120px;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        
+        .quiz-options {
+            margin: 10px 0;
+        }
+        
+        .quiz-options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        
+        .quiz-options input[type="radio"] {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="light">
+    <!-- Главное меню -->
+    <div class="main-menu" id="mainMenu">
+        <h1 id="mainTitle">🎨 Web Конструктор</h1>
+        <p id="mainSubtitle">Создавайте приложения без программирования</p>
+        <button class="continue-btn" id="continueBtn" style="display: none;">
+            🔄 <span id="continueText">Продолжить обучение</span>
+        </button>
+        <button class="menu-btn btn-learn" id="learnBtn">
+            📚 <span id="learnText">Обучение</span>
+        </button>
+        <button class="menu-btn btn-sandbox" id="sandboxBtn">
+            🎮 <span id="sandboxText">Песочница</span>
+        </button>
+        <button class="menu-btn btn-settings" id="settingsBtn">
+            ⚙️ <span id="settingsText">Настройки</span>
+        </button>
+    </div>
+    
+    <!-- Основной конструктор -->
+    <div class="constructor-app" id="constructorApp"></div>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let currentMode = null;
+        let currentLevel = 1;
+        let blocks = [];
+        let selectedBlockId = null;
+        let nextBlockId = 1;
+        let dynamicStates = {};
+        let currentLanguage = 'ru';
+        let lessonCompleted = false;
+        let savedPanelPosition = { x: null, y: null };
+        let isLessonCompletedAll = false;
+        
+        // Сохранённый прогресс обучения
+        let savedProgress = {
+            level: 1,
+            blocks: [],
+            dynamicStates: {},
+            nextBlockId: 1
+        };
+        
+        // ========== УРОВНИ ОБУЧЕНИЯ ==========
+        const lessons = {
+            1: {
+                title: { ru: '🧩 Уровень 1: Секретный заголовок', en: '🧩 Level 1: Secret Header' },
+                task: { 
+                    ru: '🔍 Создайте заголовок, в котором будет спрятано слово "КОД". Используйте любой заголовок, но слово "КОД" должно быть в нём обязательно!', 
+                    en: '🔍 Create a header that contains the word "CODE". Use any header, but the word "CODE" must be in it!' 
+                },
+                hint: { ru: '💡 Перетащи блок "Заголовок" и в настройках напиши текст, например: "Мой первый КОД"', en: '💡 Drag the "Header" block and in settings write text, for example: "My first CODE"' },
+                successMessage: { ru: '🎉 Отлично! Ты нашёл секретное слово!', en: '🎉 Great! You found the secret word!' },
+                checkFunction: (blocks) => {
+                    const header = blocks.find(b => b.type === 'header');
+                    if (header && header.text && (header.text.toUpperCase().includes('КОД') || header.text.toUpperCase().includes('CODE'))) {
+                        return true;
+                    }
+                    return false;
+                }
+            },
+            2: {
+                title: { ru: '🎯 Уровень 2: Интерактивная кнопка', en: '🎯 Level 2: Interactive Button' },
+                task: { 
+                    ru: '🎮 Создайте кнопку, которая при нажатии показывает скрытый текст. Добавьте динамический блок с текстом "Сюрприз!" и настройте кнопку так, чтобы она его показывала.', 
+                    en: '🎮 Create a button that shows hidden text when clicked. Add a dynamic block with text "Surprise!" and set the button to show it.' 
+                },
+                hint: { ru: '💡 Добавь блок "Кнопка" и блок "Динамический блок". В настройках кнопки выбери действие "Показать блок" и выбери динамический блок', en: '💡 Add a "Button" block and a "Dynamic Block". In button settings select "Show block" and choose the dynamic block' },
+                successMessage: { ru: '🎉 Отлично! Кнопка работает как надо!', en: '🎉 Great! The button works as expected!' },
+                checkFunction: (blocks) => {
+                    const button = blocks.find(b => b.type === 'button');
+                    const dynamic = blocks.find(b => b.type === 'dynamic');
+                    if (button && dynamic && button.action === 'show' && button.targetId === dynamic.id) {
+                        return true;
+                    }
+                    return false;
+                }
+            },
+            3: {
+                title: { ru: '🧠 Уровень 3: Тест на внимательность', en: '🧠 Level 3: Attention Test' },
+                task: { 
+                    ru: '📝 Создайте тест с вопросом: "Сколько цветов в радуге?" и тремя вариантами: "5", "7", "9". Правильный ответ: "7". При правильном ответе должен появляться динамический блок с поздравлением!', 
+                    en: '📝 Create a quiz with question: "How many colors in the rainbow?" and three options: "5", "7", "9". Correct answer: "7". When answered correctly, a dynamic block with congratulations should appear!' 
+                },
+                hint: { ru: '💡 Добавь блок "Тест" и блок "Динамический блок". В настройках теста укажи вопрос, варианты и правильный ответ. Затем выбери динамический блок для показа', en: '💡 Add a "Quiz" block and a "Dynamic Block". In quiz settings set the question, options and correct answer. Then select the dynamic block to show' },
+                successMessage: { ru: '🎉 Поздравляю! Ты прошёл все уровни! Ты настоящий мастер конструктора!', en: '🎉 Congratulations! You completed all levels! You are a true constructor master!' },
+                checkFunction: (blocks) => {
+                    const quiz = blocks.find(b => b.type === 'quiz');
+                    const dynamic = blocks.find(b => b.type === 'dynamic');
+                    if (quiz && dynamic && quiz.targetId === dynamic.id && quiz.correct === 1 && quiz.question && (quiz.question.includes('радуг') || quiz.question.includes('rainbow'))) {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+        };
+        
+        // ========== ПЕРЕВОД ==========
+        const translations = {
+            ru: {
+                libraryTitle: '📦 Библиотека блоков',
+                textContent: '📝 Текст и контент',
+                media: '🖼️ Медиа',
+                interactive: '⚡ Интерактив',
+                header: '📝 Заголовок',
+                text: '📄 Текст',
+                list: '📋 Список',
+                gallery: '🖼️ Галерея',
+                image: '🖼️ Одно изображение',
+                video: '🎬 Видео',
+                button: '🔘 Кнопка',
+                quiz: '❓ Тест',
+                dynamic: '✨ Динамический блок',
+                yourApp: '🎨 Ваше приложение',
+                dragHint: 'Перетащите блоки →',
+                settings: '⚙️ Настройки',
+                code: '💻 HTML-код',
+                save: '💾 Сохранить',
+                download: '📥 Скачать HTML',
+                clear: '🗑️ Очистить',
+                example: '📚 Загрузить пример',
+                task: '📌 Задание',
+                hint: '💡 Подсказка',
+                checkTask: '✅ Проверить задание',
+                nextLevel: '➡️ Следующий уровень',
+                progress: '📊 Прогресс',
+                duplicate: '📋 Дублировать блок',
+                continueLearning: '🔄 Продолжить обучение'
+            },
+            en: {
+                libraryTitle: '📦 Block Library',
+                textContent: '📝 Text & Content',
+                media: '🖼️ Media',
+                interactive: '⚡ Interactive',
+                header: '📝 Header',
+                text: '📄 Text',
+                list: '📋 List',
+                gallery: '🖼️ Gallery',
+                image: '🖼️ Single Image',
+                video: '🎬 Video',
+                button: '🔘 Button',
+                quiz: '❓ Quiz',
+                dynamic: '✨ Dynamic Block',
+                yourApp: '🎨 Your App',
+                dragHint: 'Drag blocks →',
+                settings: '⚙️ Settings',
+                code: '💻 HTML Code',
+                save: '💾 Save',
+                download: '📥 Download HTML',
+                clear: '🗑️ Clear',
+                example: '📚 Load Example',
+                task: '📌 Task',
+                hint: '💡 Hint',
+                checkTask: '✅ Check Task',
+                nextLevel: '➡️ Next Level',
+                progress: '📊 Progress',
+                duplicate: '📋 Duplicate Block',
+                continueLearning: '🔄 Continue Learning'
+            }
+        };
+        
+        function t(key) { return translations[currentLanguage][key] || key; }
+        
+        function updateMainMenuText() {
+            document.getElementById('mainTitle').textContent = currentLanguage === 'ru' ? '🎨 Web Конструктор' : '🎨 Web Builder';
+            document.getElementById('mainSubtitle').textContent = currentLanguage === 'ru' ? 'Создавайте приложения без программирования' : 'Create apps without coding';
+            document.getElementById('learnText').textContent = currentLanguage === 'ru' ? 'Обучение' : 'Learning';
+            document.getElementById('sandboxText').textContent = currentLanguage === 'ru' ? 'Песочница' : 'Sandbox';
+            document.getElementById('settingsText').textContent = currentLanguage === 'ru' ? 'Настройки' : 'Settings';
+            document.getElementById('continueText').textContent = t('continueLearning');
+        }
+        
+        // ========== СОХРАНЕНИЕ ПРОГРЕССА ==========
+        function saveProgress() {
+            if (currentMode === 'learn') {
+                savedProgress = {
+                    level: currentLevel,
+                    blocks: JSON.parse(JSON.stringify(blocks)),
+                    dynamicStates: JSON.parse(JSON.stringify(dynamicStates)),
+                    nextBlockId: nextBlockId
+                };
+                localStorage.setItem('learning_progress', JSON.stringify(savedProgress));
+            }
+        }
+        
+        function loadSavedProgress() {
+            const saved = localStorage.getItem('learning_progress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                savedProgress = data;
+                const continueBtn = document.getElementById('continueBtn');
+                if (continueBtn && !isLessonCompletedAll) {
+                    continueBtn.style.display = 'block';
+                }
+            }
+        }
+        
+        function clearSavedProgress() {
+            localStorage.removeItem('learning_progress');
+            savedProgress = { level: 1, blocks: [], dynamicStates: {}, nextBlockId: 1 };
+            document.getElementById('continueBtn').style.display = 'none';
+        }
+        
+        function continueLearning() {
+            if (savedProgress.level && savedProgress.blocks) {
+                currentLevel = savedProgress.level;
+                blocks = JSON.parse(JSON.stringify(savedProgress.blocks));
+                dynamicStates = JSON.parse(JSON.stringify(savedProgress.dynamicStates));
+                nextBlockId = savedProgress.nextBlockId;
+                startLearningWithProgress();
+            } else {
+                startLearning();
+            }
+        }
+        
+        function startLearningWithProgress() {
+            currentMode = 'learn';
+            document.getElementById('mainMenu').style.display = 'none';
+            initConstructor();
+            addBackButton();
+            loadLessonWithProgress(currentLevel);
+        }
+        
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+        
+        function uploadImage(file, blockId) {
+            const block = blocks.find(b => b.id === blockId);
+            if (!block) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                block.src = e.target.result;
+                renderPreview();
+                if (selectedBlockId === blockId) showBlockSettings(blockId);
+                saveProgress();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function uploadGalleryImage(file, blockId, index) {
+            const block = blocks.find(b => b.id === blockId);
+            if (!block) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (!block.images) block.images = [];
+                if (block.images[index]) {
+                    block.images[index].src = e.target.result;
+                } else {
+                    block.images.push({ src: e.target.result, caption: 'Подпись' });
+                }
+                renderPreview();
+                if (selectedBlockId === blockId) showBlockSettings(blockId);
+                saveProgress();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function addGalleryImage(blockId) {
+            const block = blocks.find(b => b.id === blockId);
+            if (block) {
+                if (!block.images) block.images = [];
+                block.images.push({ src: 'https://via.placeholder.com/300x200?text=Новое+изображение', caption: 'Подпись' });
+                renderPreview();
+                if (selectedBlockId === blockId) showBlockSettings(blockId);
+                saveProgress();
+            }
+        }
+        
+        function removeGalleryImage(blockId, index) {
+            const block = blocks.find(b => b.id === blockId);
+            if (block && block.images) {
+                block.images.splice(index, 1);
+                renderPreview();
+                if (selectedBlockId === blockId) showBlockSettings(blockId);
+                saveProgress();
+            }
+        }
+        
+        function getVideoType(url) {
+            if (!url) return 'unknown';
+            url = url.toLowerCase();
+            if (url.includes('youtube.com') || url.includes('youtu.be')) return 'youtube';
+            if (url.includes('vimeo.com')) return 'vimeo';
+            if (url.includes('rutube.ru')) return 'rutube';
+            if (url.match(/\.(mp4|webm|ogg)$/i)) return 'direct';
+            return 'unknown';
+        }
+        
+        function getVideoId(url, type) {
+            if (type === 'youtube') {
+                if (url.includes('youtu.be/')) return url.split('youtu.be/')[1].split('?')[0];
+                const match = url.match(/[?&]v=([^&]+)/);
+                return match ? match[1] : '';
+            }
+            if (type === 'vimeo') {
+                const match = url.match(/vimeo\.com\/(\d+)/);
+                return match ? match[1] : '';
+            }
+            return '';
+        }
+        
+        function getVideoHTML(block) {
+            const url = block.url || '';
+            const videoType = block.videoType || getVideoType(url);
+            
+            if (videoType === 'youtube') {
+                const videoId = getVideoId(url, 'youtube');
+                if (videoId) return `<div class="video-wrapper"><iframe src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe></div>`;
+            }
+            if (videoType === 'vimeo') {
+                const videoId = getVideoId(url, 'vimeo');
+                if (videoId) return `<div class="video-wrapper"><iframe src="https://player.vimeo.com/video/${videoId}" frameborder="0" allowfullscreen></iframe></div>`;
+            }
+            if (videoType === 'direct' || url.match(/\.(mp4|webm)$/i)) {
+                return `<video controls style="width: 100%; border-radius: 8px;"><source src="${url}" type="video/mp4"></video>`;
+            }
+            if (url) {
+                return `<div style="padding: 20px; text-align: center; background: #f0f0f0; border-radius: 8px;">📹 <a href="${url}" target="_blank">${escapeHtml(url)}</a></div>`;
+            }
+            return `<div style="padding: 20px; text-align: center; background: #f0f0f0; border-radius: 8px;">📹 Вставьте ссылку на видео</div>`;
+        }
+        
+        function getListHTML(block) {
+            const listType = block.listType || 'simple';
+            const items = block.items || [];
+            let tag = listType === 'decimal' ? 'ol' : 'ul';
+            let className = listType === 'decimal' ? 'decimal-list' : (listType === 'check' ? 'check-list' : 'simple-list');
+            
+            let itemsHtml = '';
+            items.forEach((item, idx) => {
+                if (listType === 'check') {
+                    itemsHtml += `<li class="${item.completed ? 'completed' : ''}" data-idx="${idx}">
+                                    <input type="checkbox" ${item.completed ? 'checked' : ''} data-idx="${idx}" class="list-checkbox">
+                                    <span>${escapeHtml(item.text)}</span>
+                                </li>`;
+                } else {
+                    itemsHtml += `<li>${escapeHtml(item.text)}</li>`;
+                }
+            });
+            return `<${tag} class="${className}">${itemsHtml || '<li>Список пуст</li>'}</${tag}>`;
+        }
+        
+        function getGalleryHTML(block) {
+            const images = block.images || [];
+            if (!images.length) return '<div style="text-align:center;padding:20px;">🖼️ Нет изображений. Добавьте в настройках</div>';
+            return `<div class="gallery-grid">${images.map(img => `<div class="gallery-card"><img src="${img.src}"><div class="caption">${escapeHtml(img.caption)}</div></div>`).join('')}</div>`;
+        }
+        
+        function getQuizHTML(block) {
+            let opts = '';
+            if (block.options) {
+                opts = '<div class="quiz-options">';
+                block.options.forEach((opt, idx) => {
+                    opts += `<label><input type="radio" name="quiz_${block.id}" value="${idx}"> ${escapeHtml(opt)}</label>`;
+                });
+                opts += '</div>';
+            }
+            return `<div class="quiz-block" data-id="${block.id}" data-correct="${block.correct}" data-target="${block.targetId || ''}">
+                        <strong>❓ ${escapeHtml(block.question || 'Вопрос')}</strong>
+                        ${opts}
+                        <button class="check-quiz">Проверить</button>
+                        <div class="quiz-feedback"></div>
+                    </div>`;
+        }
+        
+        function getDynamicGalleryHTML(images) {
+            if (!images || images.length === 0) return '<div style="text-align:center;padding:20px;">🖼️ Нет изображений</div>';
+            return `<div class="gallery-grid">${images.map(img => `<div class="gallery-card"><img src="${img.src}"><div class="caption">${escapeHtml(img.caption)}</div></div>`).join('')}</div>`;
+        }
+        
+        function getBlockHTML(block) {
+            switch(block.type) {
+                case 'header':
+                    return `<h${block.level || 1}>${escapeHtml(block.text || 'Заголовок')}</h${block.level || 1}>`;
+                case 'text':
+                    return `<p>${escapeHtml(block.text || 'Текст...')}</p>`;
+                case 'list':
+                    return getListHTML(block);
+                case 'gallery':
+                    return getGalleryHTML(block);
+                case 'button':
+                    return `<button class="action-btn" data-action="${block.action || 'alert'}" data-target="${block.targetId || ''}" data-content="${escapeHtml(block.customContent || '')}" style="background: ${block.bgColor || '#6c6c6c'}; color: ${block.textColor || 'white'}; padding: ${block.padding || '10px 20px'}; border: none; border-radius: 5px; cursor: pointer; font-size: ${block.fontSize || '14px'};">${escapeHtml(block.text || 'Кнопка')}</button>`;
+                case 'image':
+                    return `<img src="${block.src || 'https://via.placeholder.com/300x200'}" style="max-width: 100%; width: ${block.width || 'auto'}; height: ${block.height || 'auto'}; border-radius: ${block.borderRadius || '8px'};">`;
+                case 'quiz':
+                    return getQuizHTML(block);
+                case 'video':
+                    return getVideoHTML(block);
+                case 'dynamic':
+                    const isVisible = dynamicStates[block.id] || false;
+                    let contentHtml = '';
+                    if (block.contentType === 'text') {
+                        contentHtml = `<p>${escapeHtml(block.textContent || 'Скрытый текст')}</p>`;
+                    } else if (block.contentType === 'image') {
+                        contentHtml = `<img src="${block.imageSrc || 'https://via.placeholder.com/300x200'}" style="max-width: 100%; border-radius: 8px;">`;
+                    } else if (block.contentType === 'video') {
+                        contentHtml = getVideoHTML({url: block.videoUrl});
+                    } else if (block.contentType === 'gallery') {
+                        contentHtml = getDynamicGalleryHTML(block.galleryImages);
+                    } else if (block.contentType === 'html') {
+                        contentHtml = block.htmlContent;
+                    }
+                    return `<div id="dynamic-${block.id}" class="dynamic-content ${!isVisible ? 'hidden-block' : ''}" style="background: ${block.bgColor || '#f0f0f0'}; padding: 15px; border-radius: 8px; border-left: 4px solid ${block.accentColor || '#6c6c6c'};">
+                                ${contentHtml}
+                            </div>`;
+                default:
+                    return '<div>Неизвестный блок</div>';
+            }
+        }
+        
+        function renderPreview() {
+            const container = document.getElementById('previewContainer');
+            if (!container) return;
+            if (!blocks.length) {
+                container.innerHTML = '<div class="empty-state">✨ Перетащите блок из левой панели</div>';
+                updateCodeDisplay();
+                return;
+            }
+            
+            let html = '';
+            blocks.forEach(block => {
+                const isSelected = selectedBlockId === block.id;
+                const isLinked = (block.type === 'button' || block.type === 'quiz') && block.targetId;
+                html += `<div class="generated-block ${isLinked ? 'linked' : ''}" data-id="${block.id}" style="${isSelected ? 'border-color:#4CAF50;box-shadow:0 0 0 2px #4CAF50;' : ''}">
+                            <div class="move-buttons">
+                                <button class="move-up" data-id="${block.id}">▲</button>
+                                <button class="move-down" data-id="${block.id}">▼</button>
+                            </div>
+                            <button class="delete-block" data-id="${block.id}">✖</button>
+                            ${getBlockHTML(block)}
+                        </div>`;
+            });
+            container.innerHTML = html;
+            
+            document.querySelectorAll('.move-up').forEach(btn => {
+                btn.addEventListener('click', (e) => { e.stopPropagation(); moveBlock(parseInt(btn.dataset.id), 'up'); saveProgress(); });
+            });
+            document.querySelectorAll('.move-down').forEach(btn => {
+                btn.addEventListener('click', (e) => { e.stopPropagation(); moveBlock(parseInt(btn.dataset.id), 'down'); saveProgress(); });
+            });
+            document.querySelectorAll('.delete-block').forEach(btn => {
+                btn.addEventListener('click', (e) => { e.stopPropagation(); deleteBlock(parseInt(btn.dataset.id)); saveProgress(); });
+            });
+            document.querySelectorAll('.generated-block').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('.move-up') || e.target.closest('.move-down') || e.target.closest('.delete-block') || e.target.closest('.action-btn') || e.target.closest('.check-quiz')) return;
+                    selectBlock(parseInt(el.dataset.id));
+                });
+            });
+            
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const action = btn.dataset.action;
+                    const target = parseInt(btn.dataset.target);
+                    const content = btn.dataset.content;
+                    if (action === 'alert') alert(content);
+                    else if (action === 'link' && content) window.open(content.startsWith('http') ? content : 'https://' + content, '_blank');
+                    else if ((action === 'show' || action === 'hide' || action === 'toggle') && target) {
+                        if (action === 'show') dynamicStates[target] = true;
+                        else if (action === 'hide') dynamicStates[target] = false;
+                        else dynamicStates[target] = !dynamicStates[target];
+                        renderPreview();
+                        saveProgress();
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.check-quiz').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const quizDiv = btn.closest('.quiz-block');
+                    const quizId = parseInt(quizDiv.dataset.id);
+                    const quizBlock = blocks.find(b => b.id === quizId);
+                    const selected = quizDiv.querySelector('input:checked');
+                    const feedback = quizDiv.querySelector('.quiz-feedback');
+                    if (!selected) {
+                        feedback.innerHTML = '<div class="quiz-feedback incorrect">❌ Выберите ответ</div>';
+                        return;
+                    }
+                    if (parseInt(selected.value) === quizBlock.correct) {
+                        feedback.innerHTML = '<div class="quiz-feedback correct">✅ Правильно!</div>';
+                        if (quizBlock.targetId) {
+                            dynamicStates[quizBlock.targetId] = true;
+                            renderPreview();
+                            saveProgress();
+                        }
+                    } else {
+                        feedback.innerHTML = '<div class="quiz-feedback incorrect">❌ Неправильно!</div>';
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.list-checkbox').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    e.stopPropagation();
+                    const blockId = parseInt(cb.closest('.generated-block').dataset.id);
+                    const block = blocks.find(b => b.id === blockId);
+                    const idx = parseInt(cb.dataset.idx);
+                    if (block && block.items && block.items[idx]) {
+                        block.items[idx].completed = cb.checked;
+                        renderPreview();
+                        saveProgress();
+                    }
+                });
+            });
+            
+            updateCodeDisplay();
+            if (currentMode === 'learn' && !lessonCompleted) checkLessonCompletion();
+        }
+        
+        function addBlock(type) {
+            let newBlock = { id: nextBlockId++, type: type };
+            switch(type) {
+                case 'header': newBlock.text = 'Новый заголовок'; newBlock.level = 1; break;
+                case 'text': newBlock.text = 'Введите текст...'; break;
+                case 'list': newBlock.items = [{ text: 'Пункт 1' }, { text: 'Пункт 2' }, { text: 'Пункт 3' }]; newBlock.listType = 'simple'; break;
+                case 'gallery': newBlock.images = [{ src: 'https://via.placeholder.com/300x200?text=Изображение+1', caption: 'Подпись 1' }, { src: 'https://via.placeholder.com/300x200?text=Изображение+2', caption: 'Подпись 2' }]; break;
+                case 'button': newBlock.text = 'Нажми меня'; newBlock.bgColor = '#6c6c6c'; newBlock.textColor = 'white'; newBlock.action = 'alert'; newBlock.customContent = 'Привет!'; newBlock.padding = '10px 20px'; newBlock.fontSize = '14px'; newBlock.targetId = null; break;
+                case 'image': newBlock.src = 'https://via.placeholder.com/300x200?text=Загрузите+картинку'; newBlock.width = ''; newBlock.height = ''; newBlock.borderRadius = '8px'; break;
+                case 'quiz': newBlock.question = 'Какой язык используется для создания веб-страниц?'; newBlock.options = ['Python', 'HTML', 'Java', 'C++']; newBlock.correct = 1; newBlock.targetId = null; break;
+                case 'video': newBlock.url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'; break;
+                case 'dynamic': newBlock.contentType = 'text'; newBlock.textContent = 'Это скрытый контент!'; newBlock.bgColor = '#e3f2fd'; newBlock.accentColor = '#6c6c6c'; dynamicStates[newBlock.id] = false; break;
+            }
+            blocks.push(newBlock);
+            selectBlock(newBlock.id);
+            renderPreview();
+            saveProgress();
+        }
+        
+        function deleteBlock(id) {
+            blocks = blocks.filter(b => b.id !== id);
+            delete dynamicStates[id];
+            if (selectedBlockId === id) {
+                selectedBlockId = null;
+                const settingsDiv = document.getElementById('blockSettings');
+                if (settingsDiv) settingsDiv.innerHTML = '<p style="color:#999;">Нажмите на блок для настройки</p>';
+            }
+            renderPreview();
+            saveProgress();
+        }
+        
+        function moveBlock(id, direction) {
+            const idx = blocks.findIndex(b => b.id === id);
+            if (direction === 'up' && idx > 0) {
+                [blocks[idx-1], blocks[idx]] = [blocks[idx], blocks[idx-1]];
+            } else if (direction === 'down' && idx < blocks.length - 1) {
+                [blocks[idx], blocks[idx+1]] = [blocks[idx+1], blocks[idx]];
+            }
+            renderPreview();
+            saveProgress();
+        }
+        
+        function selectBlock(id) {
+            selectedBlockId = id;
+            renderPreview();
+            showBlockSettings(id);
+        }
+        
+        function duplicateBlock(block) {
+            const newBlock = JSON.parse(JSON.stringify(block));
+            newBlock.id = nextBlockId++;
+            if (newBlock.type === 'dynamic') dynamicStates[newBlock.id] = false;
+            const idx = blocks.findIndex(b => b.id === block.id);
+            blocks.splice(idx + 1, 0, newBlock);
+            renderPreview();
+            selectBlock(newBlock.id);
+            saveProgress();
+        }
+        
+        function showBlockSettings(id) {
+            const block = blocks.find(b => b.id === id);
+            if (!block) return;
+            
+            const div = document.getElementById('blockSettings');
+            if (!div) return;
+            
+            let html = `<h4>Настройки: ${block.type === 'header' ? 'Заголовок' : block.type === 'text' ? 'Текст' : block.type === 'list' ? 'Список' : block.type === 'gallery' ? 'Галерея' : block.type === 'button' ? 'Кнопка' : block.type === 'image' ? 'Изображение' : block.type === 'quiz' ? 'Тест' : block.type === 'video' ? 'Видео' : block.type === 'dynamic' ? 'Динамический блок' : block.type}</h4>`;
+            html += `<button id="dupBtn" style="background:#2196F3; width:100%; margin-bottom:15px;">${t('duplicate')}</button>`;
+            
+            if (block.type === 'header') {
+                html += `<div class="property-group"><label>Текст:</label><input type="text" id="headerText" value="${escapeHtml(block.text)}"></div>
+                        <div class="property-group"><label>Уровень:</label><select id="headerLevel"><option value="1" ${block.level==1?'selected':''}>H1</option><option value="2" ${block.level==2?'selected':''}>H2</option><option value="3" ${block.level==3?'selected':''}>H3</option></select></div>`;
+            } else if (block.type === 'text') {
+                html += `<div class="property-group"><label>Текст:</label><textarea id="textContent" rows="5">${escapeHtml(block.text)}</textarea></div>`;
+            } else if (block.type === 'list') {
+                const listType = block.listType || 'simple';
+                html += `<div class="property-group"><label>Тип списка:</label>
+                        <div class="list-type-selector">
+                            <div class="list-type-btn ${listType === 'simple' ? 'active' : ''}" data-type="simple">• Точки</div>
+                            <div class="list-type-btn ${listType === 'decimal' ? 'active' : ''}" data-type="decimal">1. Нумерация</div>
+                            <div class="list-type-btn ${listType === 'check' ? 'active' : ''}" data-type="check">☐ Чек-лист</div>
+                        </div></div>
+                        <div class="property-group"><label>Пункты списка:</label>
+                        <div class="list-items-editor" id="listEditor">`;
+                if (block.items) {
+                    block.items.forEach((item, idx) => {
+                        html += `<div class="list-item-editor"><input type="text" value="${escapeHtml(item.text)}" data-idx="${idx}" class="list-edit"><button class="remove-list-item" data-idx="${idx}" style="background:#ff4444; padding:4px 10px; border-radius:4px;">✖</button></div>`;
+                    });
+                }
+                html += `</div><button id="addListItem" style="width:100%; margin-top:10px;">+ Добавить пункт</button></div>`;
+            } else if (block.type === 'gallery') {
+                html += `<div class="property-group"><label>Изображения галереи:</label>`;
+                if (block.images) {
+                    block.images.forEach((img, idx) => {
+                        html += `<div class="gallery-item" data-idx="${idx}">
+                                    <div class="image-upload-area" data-idx="${idx}" style="padding:10px;">
+                                        📁 Загрузить изображение ${idx+1}
+                                        <input type="file" class="gallery-file-input" data-idx="${idx}" accept="image/*" style="display:none;">
+                                        ${img.src && !img.src.includes('via.placeholder') ? `<img src="${img.src}" class="image-preview">` : ''}
+                                    </div>
+                                    <div class="property-group" style="margin-top:10px;">
+                                        <label>Подпись:</label>
+                                        <input type="text" class="gallery-caption" data-idx="${idx}" value="${escapeHtml(img.caption)}">
+                                    </div>
+                                    <button class="remove-gallery-image" data-idx="${idx}" style="background:#ff4444; padding:4px 10px; margin-top:5px;">🗑️ Удалить</button>
+                                </div>`;
+                    });
+                }
+                html += `<button id="addGalleryImage" style="width:100%; margin-top:10px;">+ Добавить изображение</button></div>`;
+            } else if (block.type === 'button') {
+                html += `<div class="property-group"><label>Текст кнопки:</label><input type="text" id="buttonText" value="${escapeHtml(block.text)}"></div>
+                        <div class="property-group"><label>Цвет фона:</label><input type="color" id="buttonBgColor" value="${block.bgColor || '#6c6c6c'}"></div>
+                        <div class="property-group"><label>Цвет текста:</label><input type="color" id="buttonTextColor" value="${block.textColor || '#ffffff'}"></div>
+                        <div class="property-group"><label>Размер текста (px):</label><input type="number" id="buttonFontSize" value="${block.fontSize?.replace('px','') || '14'}"></div>
+                        <div class="property-group"><label>Действие:</label>
+                        <select id="buttonAction">
+                            <option value="alert" ${block.action==='alert'?'selected':''}>Показать сообщение</option>
+                            <option value="link" ${block.action==='link'?'selected':''}>Перейти по ссылке</option>
+                            <option value="show" ${block.action==='show'?'selected':''}>Показать блок</option>
+                            <option value="hide" ${block.action==='hide'?'selected':''}>Скрыть блок</option>
+                            <option value="toggle" ${block.action==='toggle'?'selected':''}>Показать/Скрыть блок</option>
+                        </select></div>
+                        <div id="actionContentGroup" class="property-group"><label>${block.action==='link'?'Ссылка (https://...)':'Сообщение'}:</label><input type="text" id="buttonContent" value="${escapeHtml(block.customContent || '')}" placeholder="${block.action==='link'?'https://example.com':'Введите текст сообщения'}"></div>
+                        <div id="actionTargetGroup" class="property-group" style="${block.action==='show'||block.action==='hide'||block.action==='toggle'?'':'display:none'}">
+                            <label>Целевой блок:</label>
+                            <select id="buttonTarget"><option value="">Выберите блок</option>${blocks.filter(b=>b.type==='dynamic').map(b=>`<option value="${b.id}" ${block.targetId==b.id?'selected':''}>Динамический блок #${b.id}</option>`).join('')}</select>
+                        </div>`;
+            } else if (block.type === 'image') {
+                html += `<div class="property-group"><label>URL изображения:</label><input type="text" id="imageSrc" value="${escapeHtml(block.src || '')}"></div>
+                        <div class="image-upload-area" id="imageUploadArea">📁 Нажмите или перетащите файл
+                            <input type="file" id="imageFileInput" accept="image/*" style="display:none;">
+                            ${block.src && !block.src.includes('via.placeholder') ? `<img src="${block.src}" class="image-preview">` : ''}
+                        </div>
+                        <div class="property-group"><label>Ширина (px):</label><input type="number" id="imageWidth" value="${block.width || ''}"></div>
+                        <div class="property-group"><label>Высота (px):</label><input type="number" id="imageHeight" value="${block.height || ''}"></div>
+                        <div class="property-group"><label>Скругление (px):</label><input type="number" id="imageRadius" value="${block.borderRadius?.replace('px','') || '8'}"></div>`;
+            } else if (block.type === 'quiz') {
+                html += `<div class="property-group"><label>Вопрос:</label><input type="text" id="quizQuestion" value="${escapeHtml(block.question)}"></div>
+                        <div class="property-group"><label>Варианты ответов (каждый с новой строки):</label>
+                        <textarea id="quizOptions" rows="5" placeholder="Вариант 1&#10;Вариант 2&#10;Вариант 3">${(block.options || []).join('\n')}</textarea>
+                        <small style="color:#666;">Каждый вариант с новой строки</small></div>
+                        <div class="property-group"><label>Правильный ответ (номер, начиная с 0):</label>
+                        <input type="number" id="quizCorrect" value="${block.correct || 0}" min="0" max="${(block.options?.length||1)-1}">
+                        <small style="color:#666;">Первый вариант - 0, второй - 1, и т.д.</small></div>
+                        <div class="property-group"><label>Показать динамический блок при правильном ответе:</label>
+                        <select id="quizTarget"><option value="">Не показывать</option>${blocks.filter(b=>b.type==='dynamic').map(b=>`<option value="${b.id}" ${block.targetId==b.id?'selected':''}>Динамический блок #${b.id}</option>`).join('')}</select></div>`;
+            } else if (block.type === 'video') {
+                html += `<div class="property-group"><label>URL видео (YouTube, Vimeo, Rutube, MP4):</label>
+                        <input type="text" id="videoUrl" value="${escapeHtml(block.url || '')}" placeholder="https://..."></div>
+                        <div class="video-type-selector">
+                            <div class="video-type-btn ${block.videoType==='youtube'?'active':''}" data-type="youtube">YouTube</div>
+                            <div class="video-type-btn ${block.videoType==='vimeo'?'active':''}" data-type="vimeo">Vimeo</div>
+                            <div class="video-type-btn ${block.videoType==='rutube'?'active':''}" data-type="rutube">Rutube</div>
+                            <div class="video-type-btn ${block.videoType==='direct'?'active':''}" data-type="direct">MP4</div>
+                        </div>`;
+            } else if (block.type === 'dynamic') {
+                html += `<div class="property-group"><label>Тип контента:</label>
+                        <select id="dynamicType">
+                            <option value="text" ${block.contentType==='text'?'selected':''}>Текст</option>
+                            <option value="image" ${block.contentType==='image'?'selected':''}>Изображение</option>
+                            <option value="video" ${block.contentType==='video'?'selected':''}>Видео</option>
+                            <option value="gallery" ${block.contentType==='gallery'?'selected':''}>Галерея</option>
+                            <option value="html" ${block.contentType==='html'?'selected':''}>HTML код</option>
+                        </select></div>
+                        <div id="dynamicTextGroup" class="property-group" style="${block.contentType==='text'?'':'display:none'}"><label>Текст:</label><textarea id="dynamicText" rows="3">${escapeHtml(block.textContent || '')}</textarea></div>
+                        <div id="dynamicImageGroup" class="property-group" style="${block.contentType==='image'?'':'display:none'}">
+                            <label>URL изображения:</label><input type="text" id="dynamicImage" value="${escapeHtml(block.imageSrc || '')}">
+                            <div class="image-upload-area" id="dynamicImageUpload">📁 Нажмите или перетащите файл
+                                <input type="file" id="dynamicImageFile" accept="image/*" style="display:none;">
+                                ${block.imageSrc && !block.imageSrc.includes('via.placeholder') ? `<img src="${block.imageSrc}" class="image-preview">` : ''}
+                            </div>
+                        </div>
+                        <div id="dynamicVideoGroup" class="property-group" style="${block.contentType==='video'?'':'display:none'}"><label>URL видео:</label><input type="text" id="dynamicVideo" value="${escapeHtml(block.videoUrl || '')}"></div>
+                        <div id="dynamicGalleryGroup" class="property-group" style="${block.contentType==='gallery'?'':'display:none'}">
+                            <label>Изображения галереи:</label>
+                            <div id="dynamicGalleryContainer">
+                                ${block.galleryImages && block.galleryImages.length ? block.galleryImages.map((img, idx) => `
+                                    <div class="gallery-item" data-idx="${idx}">
+                                        <div class="image-upload-area" data-idx="${idx}" style="padding:10px;">
+                                            📁 Загрузить изображение ${idx+1}
+                                            <input type="file" class="dynamic-gallery-file" data-idx="${idx}" accept="image/*" style="display:none;">
+                                            ${img.src && !img.src.includes('via.placeholder') ? `<img src="${img.src}" class="image-preview">` : ''}
+                                        </div>
+                                        <div class="property-group" style="margin-top:10px;">
+                                            <label>Подпись:</label>
+                                            <input type="text" class="dynamic-gallery-caption" data-idx="${idx}" value="${escapeHtml(img.caption)}">
+                                        </div>
+                                        <button class="remove-dynamic-gallery-image" data-idx="${idx}" style="background:#ff4444; padding:4px 10px; margin-top:5px;">🗑️ Удалить</button>
+                                    </div>
+                                `).join('') : '<div style="color:#999; text-align:center; padding:20px;">Нет изображений</div>'}
+                            </div>
+                            <button id="addDynamicGalleryImage" style="width:100%; margin-top:10px;">+ Добавить изображение</button>
+                        </div>
+                        <div id="dynamicHtmlGroup" class="property-group" style="${block.contentType==='html'?'':'display:none'}"><label>HTML код:</label><textarea id="dynamicHtml" rows="4">${escapeHtml(block.htmlContent || '')}</textarea></div>
+                        <div class="property-group"><label>Цвет фона:</label><input type="color" id="dynamicBgColor" value="${block.bgColor || '#f0f0f0'}"></div>
+                        <div class="property-group"><label>Цвет акцента:</label><input type="color" id="dynamicAccentColor" value="${block.accentColor || '#6c6c6c'}"></div>`;
+            }
+            
+            html += `<button id="saveSettingsBtn" style="margin-top:15px;">💾 Сохранить</button>`;
+            div.innerHTML = html;
+            
+            document.getElementById('dupBtn')?.addEventListener('click', () => duplicateBlock(block));
+            document.getElementById('saveSettingsBtn')?.addEventListener('click', () => saveBlockSettings(id));
+            
+            if (block.type === 'list') {
+                document.getElementById('addListItem')?.addEventListener('click', () => {
+                    if (!block.items) block.items = [];
+                    block.items.push({ text: 'Новый пункт' });
+                    showBlockSettings(id);
+                    renderPreview();
+                    saveProgress();
+                });
+                document.querySelectorAll('.remove-list-item')?.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(btn.dataset.idx);
+                        block.items.splice(idx, 1);
+                        showBlockSettings(id);
+                        renderPreview();
+                        saveProgress();
+                    });
+                });
+                document.querySelectorAll('.list-edit')?.forEach(inp => {
+                    inp.addEventListener('change', (e) => {
+                        const idx = parseInt(inp.dataset.idx);
+                        if (block.items[idx]) block.items[idx].text = inp.value;
+                        renderPreview();
+                        saveProgress();
+                    });
+                });
+                document.querySelectorAll('.list-type-btn')?.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.list-type-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        block.listType = btn.dataset.type;
+                        renderPreview();
+                        showBlockSettings(id);
+                        saveProgress();
+                    });
+                });
+            }
+            
+            if (block.type === 'gallery') {
+                document.getElementById('addGalleryImage')?.addEventListener('click', () => addGalleryImage(id));
+                document.querySelectorAll('.remove-gallery-image')?.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(btn.dataset.idx);
+                        removeGalleryImage(id, idx);
+                    });
+                });
+                document.querySelectorAll('.gallery-caption')?.forEach(inp => {
+                    inp.addEventListener('change', (e) => {
+                        const idx = parseInt(inp.dataset.idx);
+                        const block = blocks.find(b => b.id === id);
+                        if (block && block.images && block.images[idx]) {
+                            block.images[idx].caption = inp.value;
+                            renderPreview();
+                            saveProgress();
+                        }
+                    });
+                });
+                document.querySelectorAll('.image-upload-area').forEach(area => {
+                    const idx = parseInt(area.dataset.idx);
+                    const fileInput = area.querySelector('.gallery-file-input');
+                    area.addEventListener('click', () => fileInput?.click());
+                    area.addEventListener('dragover', (e) => { e.preventDefault(); area.style.borderColor = '#4CAF50'; });
+                    area.addEventListener('dragleave', () => { area.style.borderColor = '#ddd'; });
+                    area.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        if (e.dataTransfer.files && e.dataTransfer.files[0]) uploadGalleryImage(e.dataTransfer.files[0], id, idx);
+                    });
+                    if (fileInput) fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) uploadGalleryImage(e.target.files[0], id, idx); });
+                });
+            }
+            
+            if (block.type === 'image') {
+                const uploadArea = document.getElementById('imageUploadArea');
+                const fileInput = document.getElementById('imageFileInput');
+                if (uploadArea) {
+                    uploadArea.addEventListener('click', () => fileInput?.click());
+                    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = '#4CAF50'; });
+                    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = '#ddd'; });
+                    uploadArea.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        if (e.dataTransfer.files && e.dataTransfer.files[0]) uploadImage(e.dataTransfer.files[0], id);
+                    });
+                }
+                if (fileInput) fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) uploadImage(e.target.files[0], id); });
+            }
+            
+            if (block.type === 'dynamic') {
+                const typeSelect = document.getElementById('dynamicType');
+                if (typeSelect) {
+                    typeSelect.addEventListener('change', (e) => {
+                        document.getElementById('dynamicTextGroup').style.display = e.target.value === 'text' ? '' : 'none';
+                        document.getElementById('dynamicImageGroup').style.display = e.target.value === 'image' ? '' : 'none';
+                        document.getElementById('dynamicVideoGroup').style.display = e.target.value === 'video' ? '' : 'none';
+                        document.getElementById('dynamicGalleryGroup').style.display = e.target.value === 'gallery' ? '' : 'none';
+                        document.getElementById('dynamicHtmlGroup').style.display = e.target.value === 'html' ? '' : 'none';
+                    });
+                }
+                
+                if (block.contentType === 'gallery') {
+                    if (!block.galleryImages) block.galleryImages = [];
+                    
+                    document.getElementById('addDynamicGalleryImage')?.addEventListener('click', () => {
+                        if (!block.galleryImages) block.galleryImages = [];
+                        block.galleryImages.push({ src: 'https://via.placeholder.com/300x200?text=Новое+изображение', caption: 'Подпись' });
+                        showBlockSettings(id);
+                        renderPreview();
+                        saveProgress();
+                    });
+                    
+                    document.querySelectorAll('.remove-dynamic-gallery-image')?.forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const idx = parseInt(btn.dataset.idx);
+                            block.galleryImages.splice(idx, 1);
+                            showBlockSettings(id);
+                            renderPreview();
+                            saveProgress();
+                        });
+                    });
+                    
+                    document.querySelectorAll('.dynamic-gallery-caption')?.forEach(inp => {
+                        inp.addEventListener('change', (e) => {
+                            const idx = parseInt(inp.dataset.idx);
+                            if (block.galleryImages[idx]) {
+                                block.galleryImages[idx].caption = inp.value;
+                                renderPreview();
+                                saveProgress();
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.image-upload-area').forEach(area => {
+                        const idx = parseInt(area.dataset.idx);
+                        const fileInput = area.querySelector('.dynamic-gallery-file');
+                        area.addEventListener('click', () => fileInput?.click());
+                        area.addEventListener('dragover', (e) => { e.preventDefault(); area.style.borderColor = '#4CAF50'; });
+                        area.addEventListener('dragleave', () => { area.style.borderColor = '#ddd'; });
+                        area.addEventListener('drop', (e) => {
+                            e.preventDefault();
+                            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = function(ev) {
+                                    if (!block.galleryImages) block.galleryImages = [];
+                                    if (block.galleryImages[idx]) {
+                                        block.galleryImages[idx].src = ev.target.result;
+                                    } else {
+                                        block.galleryImages.push({ src: ev.target.result, caption: 'Подпись' });
+                                    }
+                                    renderPreview();
+                                    showBlockSettings(id);
+                                    saveProgress();
+                                };
+                                reader.readAsDataURL(e.dataTransfer.files[0]);
+                            }
+                        });
+                        if (fileInput) fileInput.addEventListener('change', (e) => {
+                            if (e.target.files && e.target.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = function(ev) {
+                                    if (!block.galleryImages) block.galleryImages = [];
+                                    if (block.galleryImages[idx]) {
+                                        block.galleryImages[idx].src = ev.target.result;
+                                    } else {
+                                        block.galleryImages.push({ src: ev.target.result, caption: 'Подпись' });
+                                    }
+                                    renderPreview();
+                                    showBlockSettings(id);
+                                    saveProgress();
+                                };
+                                reader.readAsDataURL(e.target.files[0]);
+                            }
+                        });
+                    });
+                }
+                
+                const uploadArea = document.getElementById('dynamicImageUpload');
+                const fileInput = document.getElementById('dynamicImageFile');
+                if (uploadArea) {
+                    uploadArea.addEventListener('click', () => fileInput?.click());
+                    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = '#4CAF50'; });
+                    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = '#ddd'; });
+                    uploadArea.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = function(ev) { block.imageSrc = ev.target.result; renderPreview(); showBlockSettings(id); saveProgress(); };
+                            reader.readAsDataURL(e.dataTransfer.files[0]);
+                        }
+                    });
+                }
+                if (fileInput) fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) { block.imageSrc = ev.target.result; renderPreview(); showBlockSettings(id); saveProgress(); };
+                    reader.readAsDataURL(e.target.files[0]);
+                }});
+            }
+            
+            if (block.type === 'button') {
+                const actionSelect = document.getElementById('buttonAction');
+                if (actionSelect) {
+                    actionSelect.addEventListener('change', (e) => {
+                        const isTargetAction = ['show', 'hide', 'toggle'].includes(e.target.value);
+                        document.getElementById('actionTargetGroup').style.display = isTargetAction ? '' : 'none';
+                        const label = e.target.value === 'link' ? 'Ссылка (https://...)' : 'Сообщение';
+                        const labelEl = document.querySelector('#actionContentGroup label');
+                        if (labelEl) labelEl.innerHTML = label;
+                        const inputEl = document.getElementById('buttonContent');
+                        if (inputEl) inputEl.placeholder = e.target.value === 'link' ? 'https://example.com' : 'Введите текст сообщения';
+                    });
+                }
+            }
+            
+            if (block.type === 'video') {
+                document.querySelectorAll('.video-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.video-type-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        block.videoType = btn.dataset.type;
+                    });
+                });
+            }
+        }
+        
+        function saveBlockSettings(id) {
+            const block = blocks.find(b => b.id === id);
+            if (!block) return;
+            
+            if (block.type === 'header') {
+                block.text = document.getElementById('headerText')?.value;
+                block.level = parseInt(document.getElementById('headerLevel')?.value);
+            } else if (block.type === 'text') {
+                block.text = document.getElementById('textContent')?.value;
+            } else if (block.type === 'button') {
+                block.text = document.getElementById('buttonText')?.value;
+                block.bgColor = document.getElementById('buttonBgColor')?.value;
+                block.textColor = document.getElementById('buttonTextColor')?.value;
+                block.fontSize = document.getElementById('buttonFontSize')?.value + 'px';
+                block.action = document.getElementById('buttonAction')?.value;
+                block.customContent = document.getElementById('buttonContent')?.value;
+                block.targetId = parseInt(document.getElementById('buttonTarget')?.value) || null;
+            } else if (block.type === 'image') {
+                block.src = document.getElementById('imageSrc')?.value;
+                block.width = document.getElementById('imageWidth')?.value;
+                block.height = document.getElementById('imageHeight')?.value;
+                block.borderRadius = document.getElementById('imageRadius')?.value + 'px';
+            } else if (block.type === 'quiz') {
+                block.question = document.getElementById('quizQuestion')?.value;
+                block.options = document.getElementById('quizOptions')?.value.split('\n').filter(s => s.trim());
+                block.correct = parseInt(document.getElementById('quizCorrect')?.value);
+                block.targetId = parseInt(document.getElementById('quizTarget')?.value) || null;
+            } else if (block.type === 'video') {
+                block.url = document.getElementById('videoUrl')?.value;
+            } else if (block.type === 'dynamic') {
+                block.contentType = document.getElementById('dynamicType')?.value;
+                block.textContent = document.getElementById('dynamicText')?.value;
+                block.imageSrc = document.getElementById('dynamicImage')?.value;
+                block.videoUrl = document.getElementById('dynamicVideo')?.value;
+                block.htmlContent = document.getElementById('dynamicHtml')?.value;
+                block.bgColor = document.getElementById('dynamicBgColor')?.value;
+                block.accentColor = document.getElementById('dynamicAccentColor')?.value;
+            }
+            
+            renderPreview();
+            showBlockSettings(id);
+            saveProgress();
+        }
+        
+        function updateCodeDisplay() {
+            const codeDiv = document.getElementById('codeDisplay');
+            if (codeDiv) {
+                let html = '';
+                blocks.forEach(b => { html += getBlockHTML(b); });
+                codeDiv.textContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>My App</title><style>body{font-family:system-ui;padding:40px;max-width:800px;margin:0 auto;}img{max-width:100%;}.video-wrapper{position:relative;padding-bottom:56.25%;}.video-wrapper iframe{position:absolute;width:100%;height:100%;}.hidden-block{display:none;}.simple-list{list-style:none;padding-left:20px;}.simple-list li::before{content:"•";color:#4CAF50;display:inline-block;width:20px;margin-left:-20px;}.decimal-list{list-style-type:decimal;padding-left:20px;}.check-list{list-style:none;padding-left:0;}.check-list li{position:relative;padding-left:25px;cursor:pointer;}.check-list li::before{content:"☐";position:absolute;left:0;color:#4CAF50;}.check-list li.completed::before{content:"☑";}.check-list li.completed span{text-decoration:line-through;color:#999;}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;}.gallery-card{border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;background:white;}.gallery-card img{width:100%;height:150px;object-fit:cover;}.gallery-card .caption{padding:8px;text-align:center;font-size:14px;background:#f8f9fa;border-top:1px solid #e0e0e0;}.quiz-feedback{margin-top:10px;padding:10px;border-radius:6px;}.quiz-feedback.correct{background:#d4edda;color:#155724;}.quiz-feedback.incorrect{background:#f8d7da;color:#721c24;}</style></head><body>${html}<script>document.querySelectorAll('.action-btn').forEach(b=>{b.addEventListener('click',()=>{const a=b.dataset.action;const t=b.dataset.target;const c=b.dataset.content;if(a==='alert') alert(c);else if(a==='link'&&c) window.open(c.startsWith('http')?c:'https://'+c,'_blank');else if((a==='show'||a==='hide'||a==='toggle')&&t){const d=document.getElementById('dynamic-'+t);if(d){if(a==='show')d.classList.remove('hidden-block');else if(a==='hide')d.classList.add('hidden-block');else d.classList.toggle('hidden-block');}}});});document.querySelectorAll('.check-quiz').forEach(b=>{b.addEventListener('click',()=>{const q=b.closest('.quiz-block');const c=parseInt(q.dataset.correct);const t=parseInt(q.dataset.target);const s=q.querySelector('input:checked');const f=q.querySelector('.quiz-feedback');if(!s){f.innerHTML='<div class=\"quiz-feedback incorrect\">Выберите ответ</div>';return;}if(parseInt(s.value)===c){f.innerHTML='<div class=\"quiz-feedback correct\">✅ Правильно!</div>';if(t){const d=document.getElementById('dynamic-'+t);if(d)d.classList.remove('hidden-block');}}else{f.innerHTML='<div class=\"quiz-feedback incorrect\">❌ Неправильно!</div>';}});});document.querySelectorAll('.list-checkbox').forEach(cb=>{cb.addEventListener('change',(e)=>{const li=cb.closest('li');if(cb.checked){li.classList.add('completed');}else{li.classList.remove('completed');}});});<\/script></body></html>`;
+            }
+        }
+        
+        function setupDragDrop() {
+            const items = document.querySelectorAll('.block-item');
+            const zone = document.getElementById('previewContainer');
+            items.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.dataset.type);
+                    e.dataTransfer.effectAllowed = 'copy';
+                    item.style.opacity = '0.5';
+                });
+                item.addEventListener('dragend', (e) => { item.style.opacity = '1'; });
+            });
+            if (zone) {
+                zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+                zone.addEventListener('dragleave', () => { zone.classList.remove('drag-over'); });
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const type = e.dataTransfer.getData('text/plain');
+                    if (type) addBlock(type);
+                });
+            }
+        }
+        
+        function initConstructor() {
+            const container = document.getElementById('constructorApp');
+            container.innerHTML = `
+                <div class="palette">
+                    <h3>${t('libraryTitle')}</h3>
+                    <div class="category"><div class="category-title">${t('textContent')}</div>
+                        <div class="block-item" draggable="true" data-type="header">${t('header')}</div>
+                        <div class="block-item" draggable="true" data-type="text">${t('text')}</div>
+                        <div class="block-item" draggable="true" data-type="list">${t('list')}</div>
+                    </div>
+                    <div class="category"><div class="category-title">${t('media')}</div>
+                        <div class="block-item" draggable="true" data-type="gallery">${t('gallery')}</div>
+                        <div class="block-item" draggable="true" data-type="image">${t('image')}</div>
+                        <div class="block-item" draggable="true" data-type="video">${t('video')}</div>
+                    </div>
+                    <div class="category"><div class="category-title">${t('interactive')}</div>
+                        <div class="block-item" draggable="true" data-type="button">${t('button')}</div>
+                        <div class="block-item" draggable="true" data-type="quiz">${t('quiz')}</div>
+                        <div class="block-item" draggable="true" data-type="dynamic">${t('dynamic')}</div>
+                    </div>
+                </div>
+                <div class="preview-area">
+                    <div class="preview-header"><h2>${t('yourApp')}</h2><span>${t('dragHint')}</span></div>
+                    <div class="preview-container" id="previewContainer"><div class="empty-state">✨ ${t('dragHint')}</div></div>
+                </div>
+                <div class="settings">
+                    <div class="tabs"><button class="tab-btn active" data-tab="settings">${t('settings')}</button><button class="tab-btn" data-tab="code">${t('code')}</button></div>
+                    <div class="tab-content active" id="settingsTab"><h3>${t('settings')}</h3><div id="blockSettings"><p style="color:#999;">Нажмите на блок</p></div></div>
+                    <div class="tab-content" id="codeTab"><h3>${t('code')}</h3><div class="code-area" id="codeDisplay"></div>
+                    <div class="action-buttons"><button id="saveBtn">${t('save')}</button><button id="downloadBtn" class="btn-secondary">${t('download')}</button><button id="clearBtn">${t('clear')}</button></div>
+                    <button id="exampleBtn" style="margin-top:10px;background:#2196F3;">${t('example')}</button></div>
+                </div>
+            `;
+            container.classList.add('active');
+            
+            setupDragDrop();
+            document.getElementById('saveBtn')?.addEventListener('click', () => { localStorage.setItem('project', JSON.stringify({blocks, nextBlockId, dynamicStates})); alert('Сохранено!'); });
+            document.getElementById('downloadBtn')?.addEventListener('click', () => {
+                const blob = new Blob([document.getElementById('codeDisplay').textContent], {type: 'text/html'});
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'app.html'; a.click(); URL.revokeObjectURL(a.href);
+            });
+            document.getElementById('clearBtn')?.addEventListener('click', () => { if(confirm('Очистить всё?')){blocks=[];selectedBlockId=null;nextBlockId=1;dynamicStates={};renderPreview();saveProgress();} });
+            document.getElementById('exampleBtn')?.addEventListener('click', () => {
+                blocks = []; nextBlockId = 1; dynamicStates = {};
+                addBlock('header'); blocks[0].text = 'Пример приложения';
+                addBlock('text'); blocks[1].text = 'Это пример использования конструктора с галереей';
+                addBlock('gallery'); blocks[2].images = [{ src: 'https://via.placeholder.com/300x200/4CAF50/white?text=Пример', caption: 'Пример изображения' }];
+                renderPreview();
+                saveProgress();
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('settingsTab').classList.toggle('active', btn.dataset.tab === 'settings');
+                    document.getElementById('codeTab').classList.toggle('active', btn.dataset.tab === 'code');
+                });
+            });
+            
+            renderPreview();
+        }
+        
+        function checkLessonCompletion() {
+            const lesson = lessons[currentLevel];
+            if (lesson && lesson.checkFunction(blocks)) {
+                lessonCompleted = true;
+                const feedbackDiv = document.getElementById('taskFeedback');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = `<div class="task-feedback success">${lesson.successMessage[currentLanguage]}</div>`;
+                    const nextBtn = document.getElementById('nextLevelBtn');
+                    if (nextBtn) nextBtn.style.display = 'block';
+                }
+                saveProgress();
+            }
+        }
+        
+        // ========== ПОДВИЖНАЯ ПАНЕЛЬ С СОХРАНЕНИЕМ ПОЗИЦИИ ==========
+        function makeDraggable(element) {
+            let isDragging = false;
+            let startX, startY;
+            const header = element.querySelector('.lesson-header');
+            if (!header) return;
+            
+            // Восстанавливаем сохранённую позицию
+            if (savedPanelPosition.x !== null && savedPanelPosition.y !== null) {
+                element.style.position = 'fixed';
+                element.style.left = savedPanelPosition.x + 'px';
+                element.style.top = savedPanelPosition.y + 'px';
+                element.style.right = 'auto';
+            }
+            
+            header.style.cursor = 'grab';
+            
+            const onMouseMove = (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const newLeft = (element.offsetLeft + dx);
+                const newTop = (element.offsetTop + dy);
+                element.style.left = newLeft + 'px';
+                element.style.top = newTop + 'px';
+                element.style.right = 'auto';
+                startX = e.clientX;
+                startY = e.clientY;
+            };
+            
+            const onMouseUp = () => {
+                if (isDragging) {
+                    isDragging = false;
+                    element.classList.remove('dragging');
+                    header.style.cursor = 'grab';
+                    // Сохраняем позицию
+                    savedPanelPosition.x = element.offsetLeft;
+                    savedPanelPosition.y = element.offsetTop;
+                    localStorage.setItem('lesson_panel_position', JSON.stringify(savedPanelPosition));
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+            };
+            
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.lesson-controls')) return;
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                element.classList.add('dragging');
+                header.style.cursor = 'grabbing';
+                e.preventDefault();
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        }
+        
+        function loadSavedPanelPosition() {
+            const saved = localStorage.getItem('lesson_panel_position');
+            if (saved) {
+                try {
+                    const pos = JSON.parse(saved);
+                    savedPanelPosition.x = pos.x;
+                    savedPanelPosition.y = pos.y;
+                } catch(e) {}
+            }
+        }
+        
+        function createLessonPanel(level) {
+            const lesson = lessons[level];
+            if (!lesson) return null;
+            
+            const panel = document.createElement('div');
+            panel.className = 'lesson-panel';
+            
+            panel.innerHTML = `
+                <div class="lesson-header">
+                    <h3>📚 ${lesson.title[currentLanguage]}</h3>
+                    <div class="lesson-controls">
+                        <button class="collapse-btn" title="Свернуть">▼</button>
+                    </div>
+                </div>
+                <div class="lesson-content">
+                    <div class="lesson-task">
+                        <strong>${t('task')}:</strong><br>
+                        ${lesson.task[currentLanguage]}
+                        <div class="lesson-hint">${t('hint')}: ${lesson.hint[currentLanguage]}</div>
+                    </div>
+                    <div class="lesson-progress">
+                        ${t('progress')}: <span>${level}/3</span>
+                    </div>
+                    <button class="check-task-btn" id="checkTaskBtn">${t('checkTask')}</button>
+                    <button class="next-level-btn" id="nextLevelBtn" style="display: none;">${t('nextLevel')}</button>
+                    <div id="taskFeedback"></div>
+                </div>
+            `;
+            
+            document.body.appendChild(panel);
+            makeDraggable(panel);
+            
+            const collapseBtn = panel.querySelector('.collapse-btn');
+            collapseBtn.addEventListener('click', () => {
+                panel.classList.toggle('collapsed');
+                collapseBtn.textContent = panel.classList.contains('collapsed') ? '▲' : '▼';
+            });
+            
+            return panel;
+        }
+        
+        function loadLessonWithProgress(level) {
+            lessonCompleted = false;
+            const lesson = lessons[level];
+            if (!lesson) {
+                alert(currentLanguage === 'ru' ? '🎉 Поздравляю! Вы прошли все уровни!' : '🎉 Congratulations! You completed all levels!');
+                isLessonCompletedAll = true;
+                clearSavedProgress();
+                showMainMenu();
+                return;
+            }
+            
+            const oldPanel = document.querySelector('.lesson-panel');
+            if (oldPanel) oldPanel.remove();
+            
+            const panel = createLessonPanel(level);
+            
+            const checkBtn = panel.querySelector('#checkTaskBtn');
+            const nextBtn = panel.querySelector('#nextLevelBtn');
+            const feedbackDiv = panel.querySelector('#taskFeedback');
+            
+            checkBtn.addEventListener('click', () => {
+                if (lessons[level].checkFunction(blocks)) {
+                    feedbackDiv.innerHTML = `<div class="task-feedback success">${lessons[level].successMessage[currentLanguage]}</div>`;
+                    nextBtn.style.display = 'block';
+                    saveProgress();
+                } else {
+                    feedbackDiv.innerHTML = `<div class="task-feedback error">❌ ${currentLanguage === 'ru' ? 'Задание ещё не выполнено. Попробуй ещё раз!' : 'Task not completed yet. Try again!'}</div>`;
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                currentLevel++;
+                loadLessonWithProgress(currentLevel);
+            });
+        }
+        
+        function startSandbox() {
+            currentMode = 'sandbox';
+            document.getElementById('mainMenu').style.display = 'none';
+            initConstructor();
+            addBackButton();
+            const panel = document.querySelector('.lesson-panel');
+            if (panel) panel.remove();
+        }
+        
+        function startLearning() {
+            clearSavedProgress();
+            currentMode = 'learn';
+            currentLevel = 1;
+            blocks = [];
+            selectedBlockId = null;
+            nextBlockId = 1;
+            dynamicStates = {};
+            document.getElementById('mainMenu').style.display = 'none';
+            initConstructor();
+            addBackButton();
+            loadLessonWithProgress(1);
+            saveProgress();
+        }
+        
+        function openSettings() {
+            document.getElementById('mainMenu').style.display = 'none';
+            const settingsPanel = document.createElement('div');
+            settingsPanel.className = 'main-menu';
+            settingsPanel.style.position = 'fixed';
+            settingsPanel.innerHTML = `
+                <h1>⚙️ ${currentLanguage === 'ru' ? 'Настройки' : 'Settings'}</h1>
+                <div class="property-group">
+                    <label>${currentLanguage === 'ru' ? '🌙 Тёмная тема' : '🌙 Dark Theme'}</label>
+                    <select id="themeSelect">
+                        <option value="light">${currentLanguage === 'ru' ? 'Светлая' : 'Light'}</option>
+                        <option value="dark">${currentLanguage === 'ru' ? 'Тёмная' : 'Dark'}</option>
+                    </select>
+                </div>
+                <div class="property-group">
+                    <label>🌐 ${currentLanguage === 'ru' ? 'Язык' : 'Language'}</label>
+                    <select id="languageSelect">
+                        <option value="ru">Русский</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <button id="saveSettingsBtn" style="margin-top:20px;">💾 ${currentLanguage === 'ru' ? 'Сохранить' : 'Save'}</button>
+                <button id="backToMenuBtn" style="margin-top:10px;background:#6c757d;">← ${currentLanguage === 'ru' ? 'Назад' : 'Back'}</button>
+            `;
+            document.body.appendChild(settingsPanel);
+            
+            const themeSelect = document.getElementById('themeSelect');
+            const langSelect = document.getElementById('languageSelect');
+            themeSelect.value = document.body.classList.contains('dark') ? 'dark' : 'light';
+            langSelect.value = currentLanguage;
+            
+            document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+                const theme = themeSelect.value;
+                if (theme === 'dark') {
+                    document.body.classList.add('dark');
+                    document.body.classList.remove('light');
+                } else {
+                    document.body.classList.add('light');
+                    document.body.classList.remove('dark');
+                }
+                localStorage.setItem('theme', theme);
+                
+                currentLanguage = langSelect.value;
+                localStorage.setItem('language', currentLanguage);
+                updateMainMenuText();
+                
+                settingsPanel.remove();
+                showMainMenu();
+            });
+            document.getElementById('backToMenuBtn').addEventListener('click', () => {
+                settingsPanel.remove();
+                showMainMenu();
+            });
+        }
+        
+        function addBackButton() {
+            let backBtn = document.querySelector('.back-btn');
+            if (!backBtn) {
+                backBtn = document.createElement('button');
+                backBtn.className = 'back-btn';
+                backBtn.innerHTML = '← Главное меню';
+                backBtn.onclick = () => showMainMenu();
+                document.body.appendChild(backBtn);
+            }
+        }
+        
+        function showMainMenu() {
+            document.getElementById('mainMenu').style.display = 'block';
+            const constructorApp = document.getElementById('constructorApp');
+            constructorApp.innerHTML = '';
+            constructorApp.classList.remove('active');
+            const backBtn = document.querySelector('.back-btn');
+            if (backBtn) backBtn.remove();
+            const panel = document.querySelector('.lesson-panel');
+            if (panel) panel.remove();
+            currentMode = null;
+            
+            // Проверяем наличие сохранённого прогресса
+            const saved = localStorage.getItem('learning_progress');
+            if (saved && !isLessonCompletedAll) {
+                document.getElementById('continueBtn').style.display = 'block';
+            } else {
+                document.getElementById('continueBtn').style.display = 'none';
+            }
+        }
+        
+        function initSettings() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                document.body.classList.remove('light');
+            }
+            const savedLang = localStorage.getItem('language');
+            if (savedLang === 'en') {
+                currentLanguage = 'en';
+                updateMainMenuText();
+            }
+            loadSavedPanelPosition();
+            loadSavedProgress();
+        }
+        
+        document.getElementById('learnBtn').addEventListener('click', startLearning);
+        document.getElementById('sandboxBtn').addEventListener('click', startSandbox);
+        document.getElementById('settingsBtn').addEventListener('click', openSettings);
+        document.getElementById('continueBtn').addEventListener('click', continueLearning);
+        
+        initSettings();
+    </script>
+</body>
+</html>
